@@ -215,6 +215,8 @@ button,input,.btn,dialog,#ready,#warn,.qr,#toast{border-radius:4px}
 #welcome .band{padding-top:18px;padding-bottom:24px}
 #welcome .band p{margin-top:12px}
 .steps{margin-top:8px}.steps li{padding:8px 0;font-size:16px}
+#backup{margin:14px 0 0;font-size:15px}
+#meet:not([data-mode=idle]) #sosOpen{white-space:normal;line-height:1.05}
 </style>
 </head>
 <body>
@@ -252,8 +254,7 @@ button,input,.btn,dialog,#ready,#warn,.qr,#toast{border-radius:4px}
     <h2 class="poster title">Where do we meet?</h2>
     <div class="field"><label class="label" for="s0">Main spot</label><input id="s0" maxlength="30"></div>
     <div class="field"><label class="label" for="s1">Backup spot (optional)</label><input id="s1" maxlength="30"></div>
-    <div class="field" id="third" hidden><label class="label" for="s2">Third spot</label><input id="s2" maxlength="30"></div>
-    <button class="quiet small" id="addSpot">+ Add a third spot</button>
+    <div class="field"><label class="label" for="s2">Outside spot, for after the show (optional)</label><input id="s2" maxlength="30" placeholder="Metro gate, car park"></div>
     <div class="field"><span class="label">Meet every</span><div class="chips"></div></div>
     <div class="end stack"><button class="primary" id="make">Make our code</button><button class="quiet" data-back>Back</button></div>
   </section>
@@ -278,6 +279,7 @@ button,input,.btn,dialog,#ready,#warn,.qr,#toast{border-radius:4px}
       <div id="ready" role="status" hidden></div>
       <p id="idleHint"></p>
       <ul class="lineup" id="lineup" aria-label="Other meeting spots"></ul>
+      <p id="backup"></p>
     </div>
     <div class="arrowbox">
       <div class="top poster"><span id="target"></span><span id="mini"></span></div>
@@ -441,6 +443,8 @@ function renderCount() {
   $('count').textContent = $('mini').textContent = text;
   const times = [next, next + plan.every * 60000];
   $('later').replaceChildren(el('span', {className: 'label', textContent: waiting ? 'Then' : 'At'}), ...times.map(t => el('div', {className: 'poster', textContent: clock(t)})));
+  const when = {15: 'every quarter hour', 30: 'on the hour and half hour', 60: 'on the hour'}[plan.every];
+  $('backup').textContent = 'Remember it in case your phone dies: ' + spotLabel(0) + ', ' + when + '. Screenshot this too.';
   $('rule').textContent = 'Lost? Be at ' + spotLabel(0) + ' at ' + clock(waiting ? last : next) + '.';
 }
 
@@ -461,7 +465,7 @@ const compass = b => ['north','north-east','east','south-east','south','south-we
 function renderNav() {
   const s = plan.spots[sel], pinned = s.a !== undefined, finding = watchId !== null;
   let dist = '', hint = '', angle = null, mode = finding ? 'finding' : 'idle', stale = false;
-  if (finding && !here) { dist = '...'; hint = 'Finding you. Without internet this can take a minute. Step into the open.'; }
+  if (finding && !here) { dist = '...'; hint = 'Finding you. Without internet this can take several minutes. Step into the open.'; }
   else if (finding && pinned) {
     const d = metres(here, s), age = Math.round((Date.now() - here.at) / 1000);
     stale = age > 15;
@@ -485,7 +489,7 @@ function renderNav() {
   $('arrow').toggleAttribute('hidden', angle === null);
   if (angle !== null) { shownAngle += turnBetween(shownAngle, angle); $('arrow').style.transform = 'rotate(' + shownAngle + 'deg)'; }
   if (!saving) $('go').textContent = pinned ? 'Take me there' : "I'm at this spot now";
-  $('idleHint').textContent = geoError;
+  $('idleHint').textContent = geoError || (pinned && !here ? 'At the entrance, tap Take me there once. It gives GPS a head start.' : '');
 }
 
 function renderReady() {
@@ -531,7 +535,7 @@ function bestFix(onProgress) {
       if (best) resolve(best); else reject(err || new Error('No GPS fix. Step into the open and try again.'));
     };
     const soft = setTimeout(() => { if (best) finish(); }, 10000);
-    const hard = setTimeout(() => finish(), 60000);
+    const hard = setTimeout(() => finish(), 180000);
     id = navigator.geolocation.watchPosition(p => {
       if (!best || p.coords.accuracy < best.accuracy) { best = p.coords; onProgress(best.accuracy); }
       if (best.accuracy <= 8) finish();
@@ -571,7 +575,7 @@ function buildSetup() {
 function buildEdit() {
   $('spotList').replaceChildren(...plan.spots.map((s, i) => {
     const row = el('div', {className: 'row'});
-    const input = el('input', {value: s.n, maxLength: 30, placeholder: 'Spot ' + (i + 1) + ' (optional)'});
+    const input = el('input', {value: s.n, maxLength: 30, placeholder: ['Main spot', 'Backup spot', 'Outside spot'][i]});
     input.setAttribute('aria-label', 'Spot ' + (i + 1) + ' name');
     input.oninput = () => { s.n = input.value; save(); };
     const btn = el('button', {textContent: s.a === undefined ? 'Save here' : 'Saved ✓'});
@@ -744,7 +748,6 @@ $('send').onclick = async () => {
 
 $('start').onclick = () => { plan = blank(); show('setup'); };
 $('haveLink').onclick = () => show('join');
-$('addSpot').onclick = () => { $('third').hidden = false; $('addSpot').hidden = true; $('s2').focus(); };
 $('make').onclick = () => { sel = 0; write('plan', JSON.stringify(plan)); show('meet', true); openSheet('share'); };
 $('shareBtn').onclick = () => openSheet('share');
 $('editBtn').onclick = () => openSheet('edit');
