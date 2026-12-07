@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0f">
+<meta name="robots" content="noindex">
+<title>Regroup</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<style>
+:root{--c:#ff5a1f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0f;color:#f4f4f6;font:17px/1.4 system-ui,sans-serif}
+main{max-width:440px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
+h1{font-size:15px;margin:0;display:flex;justify-content:space-between;color:#9a9aa6;font-weight:600}
+h2{font-size:16px;margin:28px 0 8px}
+.card{background:#17171f;border-radius:18px;padding:18px;margin-top:12px}
+.label{color:#9a9aa6;font-size:14px}
+.big{font-size:32px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+#arrow{width:110px;height:110px;display:block;margin:10px auto;fill:var(--c);transition:transform .15s linear}
+#dist{text-align:center;font-size:24px;font-weight:700}
+#hint{text-align:center}
+button,input,select{font:inherit;border-radius:12px;border:1px solid #33333f;background:#22222c;color:inherit;padding:12px;min-height:48px}
+button{font-weight:700;cursor:pointer}
+input,select{width:100%;min-width:0}
+.row{display:flex;gap:8px;margin-top:8px}
+.row>*{flex:1}
+.row>button.slim{flex:0 0 auto}
+.main{background:var(--c);border-color:var(--c);color:#000;width:100%;margin-top:12px;font-size:20px;min-height:64px}
+button[aria-pressed=true]{outline:3px solid var(--c)}
+#qr{background:#fff;border-radius:12px;padding:12px;margin-top:10px}
+#qr svg{display:block;width:100%;height:auto}
+#beacon{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--c);color:#000;text-align:center;z-index:9;animation:pulse 2s ease-in-out infinite}
+#beacon b{font-size:22vw;line-height:1;overflow-wrap:anywhere;padding:0 12px}
+#beacon span{font-size:7vw;font-weight:700}
+@keyframes pulse{50%{filter:brightness(.45)}}
+@media (prefers-reduced-motion:reduce){#beacon{animation:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1><span>REGROUP</span><span id="offline">Saving for offline…</span></h1>
+
+  <div class="card">
+    <div class="label">Lost? Meet at</div>
+    <div class="big" id="spotName"></div>
+    <div class="label" id="next"></div>
+    <div class="row" id="tabs"></div>
+    <svg id="arrow" viewBox="0 0 100 100" hidden aria-hidden="true"><path d="M50 5 85 90 50 70 15 90Z"/></svg>
+    <div id="dist"></div>
+    <div class="label" id="hint"></div>
+    <button id="go" class="main">Point me there</button>
+  </div>
+
+  <button id="beaconBtn" class="main">Beacon: hold me up</button>
+
+  <h2>Your name <span class="label">(stays on this phone)</span></h2>
+  <input id="me" maxlength="12" placeholder="First name">
+
+  <h2>Group colour</h2>
+  <div class="row" id="colors"></div>
+
+  <h2>Meeting spots</h2>
+  <div class="label">Stand at a spot, then tap Save here. Spot 1 is the main one.</div>
+  <div id="spots"></div>
+  <h2>Meet on the clock</h2>
+  <select id="every">
+    <option value="15">Every 15 minutes</option>
+    <option value="30">Every half hour</option>
+    <option value="60">Every hour, on the hour</option>
+  </select>
+
+  <h2>Give friends this plan</h2>
+  <button id="share" class="main">Show QR code</button>
+  <div id="shareBox" hidden>
+    <div id="qr"></div>
+    <div class="row"><button id="send">Send or copy link</button></div>
+  </div>
+  <div class="row"><input id="paste" placeholder="Or paste a friend's link"><button id="load" class="slim">Load</button></div>
+</main>
+
+<div id="beacon" hidden><b id="bName"></b><span id="bSpot"></span><span>tap to close</span></div>
+
+<script src="qrcode.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const COLORS = [['Orange','#ff5a1f'],['Green','#39ff6a'],['Pink','#ff3fb4'],['Cyan','#22e5ff'],['Yellow','#ffe92b']];
+const blank = () => ({color: 0, every: 30, spots: [{n: 'Sound desk'}, {n: 'Main entrance'}, {n: ''}]});
+
+// Anything from a link or storage goes through here.
+function clean(p) {
+  const out = blank();
+  if (!p || !Array.isArray(p.spots)) throw new Error('bad plan');
+  out.color = COLORS[p.color] ? Number(p.color) : 0;
+  out.every = [15, 30, 60].includes(p.every) ? p.every : 30;
+  out.spots = [0, 1, 2].map(i => {
+    const s = p.spots[i] || {}, spot = {n: String(s.n || '').slice(0, 30)};
+    if (Number.isFinite(s.a) && Number.isFinite(s.o) && Math.abs(s.a) <= 90 && Math.abs(s.o) <= 180) { spot.a = s.a; spot.o = s.o; }
+    return spot;
+  });
+  return out;
+}
+const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const write = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+let plan; try { plan = clean(JSON.parse(read('plan'))); } catch { plan = blank(); }
+let sel = 0, here = null, heading = null, watching = false, lock = null;
+$('me').value = read('me') || '';
+
+const save = () => { write('plan', JSON.stringify(plan)); $('shareBox').hidden = true; render(); };
+const spotLabel = i => plan.spots[i].n || 'Spot ' + (i + 1);
+
+function nextTime(now = new Date()) {
+  const t = new Date(now); t.setSeconds(0, 0);
+  t.setMinutes((Math.floor(t.getMinutes() / plan.every) + 1) * plan.every);
+  return t.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+}
+function metres(a, b) {
+  const r = Math.PI / 180, x = (b.o - a.o) * r * Math.cos((a.a + b.a) * r / 2), y = (b.a - a.a) * r;
+  return Math.hypot(x, y) * 6371000;
+}
+function bearing(a, b) {
+  const r = Math.PI / 180, d = (b.o - a.o) * r;
+  const y = Math.sin(d) * Math.cos(b.a * r);
+  const x = Math.cos(a.a * r) * Math.sin(b.a * r) - Math.sin(a.a * r) * Math.cos(b.a * r) * Math.cos(d);
+  return (Math.atan2(y, x) / r + 360) % 360;
+}
+
+function renderNav() {
+  const s = plan.spots[sel];
+  let dist = '', hint = '', turn = null;
+  if (s.a === undefined) hint = 'No location saved for this spot yet.';
+  else if (!watching) hint = '';
+  else if (!here) hint = 'Finding you… can take a minute without internet.';
+  else {
+    const d = metres(here, s);
+    if (d <= Math.max(8, here.acc)) { dist = "You're about there"; hint = 'Within GPS error (±' + Math.round(here.acc) + ' m). Look around.'; }
+    else {
+      const b = bearing(here, s);
+      dist = Math.round(d) + ' m';
+      if (heading === null) { dist += ' ' + ['north','north-east','east','south-east','south','south-west','west','north-west'][Math.round(b / 45) % 8]; hint = 'No compass. GPS ±' + Math.round(here.acc) + ' m'; }
+      else { turn = b - heading; hint = 'Hold phone flat. GPS ±' + Math.round(here.acc) + ' m'; }
+    }
+  }
+  $('dist').textContent = dist;
+  $('hint').textContent = hint;
+  $('arrow').toggleAttribute('hidden', turn === null);
+  if (turn !== null) $('arrow').style.transform = 'rotate(' + turn + 'deg)';
+  $('go').hidden = watching || s.a === undefined;
+}
+
+function render() {
+  document.documentElement.style.setProperty('--c', COLORS[plan.color][1]);
+  $('spotName').textContent = spotLabel(sel);
+  $('next').textContent = 'at ' + nextTime() + ' (' + COLORS[plan.color][0] + ' group)';
+  $('tabs').replaceChildren(...plan.spots.map((s, i) => {
+    if (!s.n && s.a === undefined) return '';
+    const b = document.createElement('button');
+    b.textContent = i + 1; b.setAttribute('aria-pressed', i === sel); b.setAttribute('aria-label', spotLabel(i));
+    b.onclick = () => { sel = i; render(); };
+    return b;
+  }));
+  renderNav();
+}
+
+function buildForm() {
+  $('every').value = plan.every;
+  $('colors').replaceChildren(...COLORS.map(([name, hex], i) => {
+    const b = document.createElement('button');
+    b.style.background = hex; b.setAttribute('aria-label', name); b.setAttribute('aria-pressed', i === plan.color);
+    b.onclick = () => { plan.color = i; save(); buildForm(); };
+    return b;
+  }));
+  $('spots').replaceChildren(...plan.spots.map((s, i) => {
+    const row = document.createElement('div'); row.className = 'row';
+    const input = document.createElement('input');
+    input.value = s.n; input.maxLength = 30; input.placeholder = 'Spot ' + (i + 1);
+    input.oninput = () => { s.n = input.value; save(); };
+    const btn = document.createElement('button'); btn.className = 'slim';
+    btn.textContent = s.a === undefined ? 'Save here' : 'Saved ✓';
+    btn.onclick = () => {
+      if (s.a !== undefined && !confirm('Replace the saved location with where you are now?')) return;
+      if (!navigator.geolocation) return alert('This phone has no location support.');
+      btn.textContent = 'Locating…';
+      navigator.geolocation.getCurrentPosition(p => {
+        s.a = +p.coords.latitude.toFixed(6); s.o = +p.coords.longitude.toFixed(6);
+        sel = i; save(); buildForm();
+        if (p.coords.accuracy > 30) alert('Saved, but GPS is rough here (±' + Math.round(p.coords.accuracy) + ' m). Try again in the open.');
+      }, e => { alert('Could not get location: ' + e.message); buildForm(); }, {enableHighAccuracy: true, timeout: 90000});
+    };
+    row.append(input, btn);
+    return row;
+  }));
+}
+
+function onTurn(e) {
+  let h = null;
+  if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
+  else if (e.absolute && e.alpha !== null) h = 360 - e.alpha;
+  if (h === null) return;
+  heading = (h + (screen.orientation?.angle || 0)) % 360;
+  renderNav();
+}
+$('go').onclick = async () => {
+  // iPhone only allows the compass request straight from a tap.
+  try { if (window.DeviceOrientationEvent?.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch {}
+  addEventListener('deviceorientationabsolute', onTurn);
+  addEventListener('deviceorientation', onTurn);
+  watching = true;
+  navigator.geolocation.watchPosition(
+    p => { here = {a: p.coords.latitude, o: p.coords.longitude, acc: p.coords.accuracy}; renderNav(); },
+    e => { if (e.code === 1) { watching = false; renderNav(); $('hint').textContent = 'Location is blocked. Allow it in your phone settings.'; } },
+    {enableHighAccuracy: true, maximumAge: 5000});
+  renderNav();
+};
+
+const keepAwake = async () => { try { lock = await navigator.wakeLock.request('screen'); } catch {} };
+$('beaconBtn').onclick = () => {
+  $('bName').textContent = $('me').value.trim() || COLORS[plan.color][0];
+  $('bSpot').textContent = 'I am here!';
+  $('beacon').hidden = false; keepAwake();
+};
+$('beacon').onclick = () => { $('beacon').hidden = true; lock?.release(); lock = null; };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); if (!$('beacon').hidden) keepAwake(); } });
+
+const encode = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const decode = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+const link = () => location.origin + location.pathname + '#p=' + encode(plan);
+
+function importFrom(text) {
+  const m = /#p=([\w-]+)/.exec(text);
+  if (!m) return alert('That is not a Regroup link.');
+  let incoming;
+  try { incoming = clean(decode(m[1])); } catch { return alert('That link is broken. Ask your friend to send it again.'); }
+  if (read('plan') && !confirm("Replace your plan with your friend's?")) return;
+  plan = incoming; sel = 0; save(); buildForm();
+}
+$('share').onclick = () => {
+  const q = qrcode(0, 'L'); q.addData(link()); q.make();
+  $('qr').innerHTML = q.createSvgTag({cellSize: 4, margin: 0, scalable: true});
+  $('shareBox').hidden = false;
+};
+$('send').onclick = async () => {
+  try {
+    if (navigator.share) await navigator.share({title: 'Our meeting plan', url: link()});
+    else { await navigator.clipboard.writeText(link()); $('send').textContent = 'Copied ✓'; }
+  } catch (e) { if (e.name !== 'AbortError') prompt('Copy this link', link()); }
+};
+$('load').onclick = () => { importFrom($('paste').value); $('paste').value = ''; };
+$('me').oninput = () => write('me', $('me').value);
+$('every').onchange = () => { plan.every = Number($('every').value); save(); };
+
+function fromAddress() {
+  if (!location.hash.startsWith('#p=')) return;
+  importFrom(location.hash);
+  history.replaceState(null, '', location.pathname);
+}
+addEventListener('hashchange', fromAddress);
+
+buildForm(); render(); fromAddress();
+setInterval(render, 15000);
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => { $('offline').textContent = 'Offline NOT ready'; });
+  navigator.serviceWorker.ready.then(() => { $('offline').textContent = 'Works offline ✓'; });
+} else $('offline').textContent = 'Offline NOT supported';
+</script>
+</body>
+</html>
