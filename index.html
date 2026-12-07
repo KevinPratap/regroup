@@ -356,7 +356,7 @@ const write = (k, v) => { try { localStorage.setItem(k, v); } catch { warn("This
 
 let plan; try { plan = clean(JSON.parse(read('plan'))); } catch { plan = blank(); }
 let sel = 0, pending = null, offlineOk = false, saving = false, arrived = false;
-let watchId = null, here = null, heading = null, headingAt = 0, shownAngle = 0, geoError = '';
+let watchId = null, here = null, heading = null, headingAt = 0, shownAngle = 0, geoError = '', findingSince = 0;
 
 const save = () => { write('plan', JSON.stringify(plan)); renderMeet(); };
 const spotLabel = (i, p = plan) => p.spots[i].n || 'Spot ' + (i + 1);
@@ -478,6 +478,13 @@ function renderNav() {
       else { angle = b - heading; hint = 'Hold your phone flat. ' + note; }
       if (d > 2000) hint = 'That is far away. Check this spot was saved at the venue.';
     }
+  }
+  // Under a roof GPS may never answer, or stop answering: give the plan that needs no GPS. Keeps listening.
+  const quiet = Date.now() - Math.max(findingSince, here?.at || 0);
+  if (mode === 'finding' && quiet > (here && here.at >= findingSince ? 60000 : 30000)) {
+    const {last, next} = meetTimes();
+    dist = 'No GPS'; angle = null; stale = false;
+    hint = 'Walk to ' + spotLabel(sel) + ' and be there ' + (Date.now() - last < 180000 ? 'now' : 'at ' + clock(next)) + '. Still trying.';
   }
   $('meet').dataset.mode = mode;
   if (mode === 'arrived' && !arrived) navigator.vibrate?.([120, 80, 120]);
@@ -618,6 +625,7 @@ function onTurn(e) {
   if (watchId !== null) renderNav();
 }
 function startWatch() {
+  findingSince = Date.now();
   watchId = navigator.geolocation.watchPosition(
     p => { here = {a: p.coords.latitude, o: p.coords.longitude, acc: p.coords.accuracy, at: Date.now()}; geoError = ''; renderNav(); },
     e => { if (e.code === 1) { stopFinding(); geoError = 'Location is blocked. Allow it for this site in your phone settings.'; renderNav(); } },
