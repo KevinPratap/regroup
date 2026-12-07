@@ -10,102 +10,211 @@
 <link rel="icon" href="icon.svg">
 <style>
 /* Gig poster: black stage, one fluorescent ink (the group colour), condensed type already on the phone. */
-:root{--ink:#ff5b14;--paper:#f2f0ea;--mute:#9b9a96;--rule:#34332f;color-scheme:dark;
-  --poster:"HelveticaNeue-CondensedBlack","Avenir Next Condensed","sans-serif-condensed","Roboto Condensed","Bahnschrift Condensed","Arial Narrow",system-ui,sans-serif}
+:root{color-scheme:dark;
+  --line:#34332f;--s1:#000;--paper:#f2f0ea;--mute:#9b9a96;
+  --go:var(--group);--time:var(--group);--you:var(--paper);--warn:#ffb224;--sos:#ff4f3a;--uv:var(--paper);--group:#ff5b14;
+  --display:"HelveticaNeue-CondensedBlack","Avenir Next Condensed","sans-serif-condensed","Roboto Condensed","Bahnschrift Condensed","Arial Narrow",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,"Roboto Mono","Droid Sans Mono",monospace;
+  --g:clamp(14px,4.5vw,22px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#000;color:var(--paper);font:16px/1.45 system-ui,-apple-system,Roboto,"Segoe UI",sans-serif}
-main{max-width:440px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 0 calc(96px + env(safe-area-inset-bottom))}
-.poster{font-family:var(--poster);font-stretch:condensed;font-weight:900;text-transform:uppercase;line-height:.88;letter-spacing:-.005em;overflow-wrap:anywhere;margin:0}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 18px 12px}
-.brand{font-size:27px}
-#offline{margin-left:auto;font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
-#offline::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mute)}
-#offline.ok::before{background:#6dff9c}
-#offline.bad{color:#ff9d8f}#offline.bad::before{background:#ff4f3a}
-#warn{margin:0 18px 12px;border:2px solid #ff4f3a;padding:10px 12px;font-size:14px}
-.pad{padding:0 18px}
-section.flow{flex:1;display:flex;flex-direction:column;padding:8px 18px 0}
-h2{font-size:52px;margin:14px 0 10px}
-h3{font-size:14px;margin:24px 0 8px;color:var(--mute);font-weight:600}
+body{margin:0;background:#000;color:var(--paper);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 max(var(--g),env(safe-area-inset-right)) 0 max(var(--g),env(safe-area-inset-left))}
+.poster{font-family:var(--display);font-stretch:condensed;font-weight:900;text-transform:uppercase;line-height:.9;margin:0;overflow-wrap:anywhere}
+.label{display:block;font:600 12px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
 p{margin:0 0 12px;color:var(--mute)}
-button,input,select,.btn{font:inherit;color:var(--paper);border:2px solid var(--rule);background:#000;border-radius:4px;padding:12px 14px;min-height:54px}
-button,.btn{font-family:var(--poster);font-stretch:condensed;font-weight:900;text-transform:uppercase;font-size:20px;letter-spacing:.01em;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center}
-button:active{transform:translateY(2px)}
-:focus-visible{outline:3px solid var(--paper);outline-offset:2px}
-input,select{width:100%;min-width:0}
-input:focus,select:focus{border-color:var(--ink)}
-.primary{background:var(--ink);border-color:var(--ink);color:#000;font-size:26px;min-height:66px;width:100%}
-.wide{width:100%}
-.stack{display:flex;flex-direction:column;gap:10px}
-.bottom{margin-top:auto;padding-top:28px}
-.row{display:flex;gap:8px;margin-bottom:8px}
-.row button{flex:0 0 auto;min-width:112px}
+button,input,.btn{font:inherit;color:var(--paper);border:2px solid var(--line);background:var(--s1);border-radius:14px;min-height:56px;padding:10px 14px}
+button,.btn{font-family:var(--display);font-stretch:condensed;font-weight:900;text-transform:uppercase;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;text-decoration:none}
+button:active{transform:scale(.98)}
+input{width:100%;min-width:0}
+input:focus{border-color:var(--uv)}
+:focus-visible{outline:3px solid var(--uv);outline-offset:3px}
+.primary{background:var(--go);border-color:var(--go);color:#000;font-size:28px;min-height:72px;width:100%}
+.quiet{background:none;border-color:transparent;color:var(--mute)}
+.small{min-height:44px;font-size:17px;padding:6px 14px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.end{margin-top:auto;padding:24px 0 calc(16px + env(safe-area-inset-bottom))}
+.row{display:flex;gap:8px;margin-bottom:10px}
+.row>button{flex:0 0 auto;min-width:108px}
 
-#sosOpen{position:relative;overflow:hidden;min-height:44px;padding:6px 16px;border-color:#ff4f3a;color:#ff6a57;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#sosOpen::after{content:"";position:absolute;inset:0;background:#ff4f3a;opacity:.45;transform:scaleX(0);transform-origin:left}
-#sosOpen.holding::after{transform:scaleX(1);transition:transform 1.2s linear}
+header{display:flex;align-items:center;gap:8px;min-height:68px;padding-top:env(safe-area-inset-top)}
+.brand{font-size:26px;margin-right:auto}
+#offline{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:6px}
+#offline::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+#offline.ok{color:var(--time)}#offline.bad{color:var(--warn)}
+body:not([data-screen=meet]) .meetonly{display:none}
+body[data-screen=meet] .brand{display:none}
+body[data-screen=meet] #offline{margin-right:auto}
+#warn{border:2px solid var(--warn);color:var(--warn);border-radius:14px;padding:10px 14px;margin-bottom:10px;font-size:15px}
 
-.ink{background:var(--ink) radial-gradient(#0000002e 1px,transparent 1.4px) 0 0/6px 6px;color:#000}
-#welcome .ink{padding:34px 18px 26px}
-#welcome h1{overflow-wrap:normal}
-#welcome h1 span{display:block;white-space:nowrap;width:max-content}
-#welcome .ink p{color:#000;font-weight:650;font-size:18px;margin:18px 0 0;max-width:22em}
+main>section{display:none;flex:1;flex-direction:column}
+body[data-screen=welcome] #welcome,body[data-screen=join] #join,body[data-screen=setup] #setup,body[data-screen=invite] #invite{display:flex}
 
-.bill{padding:18px 18px 16px}
-.bill .who{font-weight:700;margin:0 0 10px;color:#000}
-#spotName{overflow-wrap:normal;min-height:1.76em;display:flex;align-items:flex-end}
-.perf{height:18px;background:radial-gradient(circle at 9px 0,#0000 8px,var(--ink) 8.5px) 0 0/18px 18px repeat-x;transform:scaleY(-1)}
-.times{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:6px 18px 14px;border-bottom:2px solid var(--rule)}
-.times small{display:block;color:var(--mute);font-size:13px}
-#count{font-size:62px;color:var(--ink);font-variant-numeric:tabular-nums}
+#headline{overflow-wrap:normal;margin-top:4vh}
+#headline span{display:block;white-space:nowrap;width:max-content}
+#welcome p{font-size:19px;margin-top:20px;color:var(--paper)}
+
+h2.title{font-size:clamp(36px,11vw,56px);margin:6px 0 20px}
+.field{margin-bottom:18px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chips button[aria-pressed=true]{background:var(--time);border-color:var(--time);color:#000}
+
+.band{grid-area:band;min-width:0;padding:4px 0}
+.band>.label{display:inline-block;background:var(--group);color:#000;border-radius:999px;padding:6px 12px;margin-bottom:10px}
+.band h2,.band .hero{color:var(--group);overflow-wrap:normal}
+
+body[data-screen=meet] #meet{display:grid}
+#meet{grid-template:"band" auto "time" auto "list" 1fr "dock" auto/minmax(0,1fr);row-gap:14px}
+.time{grid-area:time;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:6px 12px}
+#count{font-size:clamp(58px,19vw,104px);color:var(--time);font-variant-numeric:tabular-nums}
 #later{text-align:right}
-#later div{font-size:25px;font-variant-numeric:tabular-nums}
-#later div+div{color:var(--mute)}
+#later div{font-size:24px;font-variant-numeric:tabular-nums;color:var(--mute);margin-top:4px}
+#rule{flex-basis:100%;margin:0;color:var(--paper)}
+.list{grid-area:list;min-width:0}
+#ready{border:2px dashed var(--warn);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:15px}
+#ready b{color:var(--warn);display:block}
+#idleHint{font-size:15px}
+#idleHint:empty{display:none}
+.lineup{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lineup button{width:100%;justify-content:space-between;text-align:left;font-size:23px;color:var(--mute)}
+.lineup small{font:600 11px var(--mono);letter-spacing:.08em;white-space:nowrap}
+.lineup small.pinned{color:var(--time)}
 
-.finder{text-align:center;padding:16px 18px}
-#arrow{width:150px;height:150px;fill:var(--ink);display:block;margin:0 auto 8px;transition:transform .2s linear}
-#dist{font-size:58px}
-#hint{margin:8px 0 14px}
-#finder-actions{display:flex;flex-direction:column;gap:10px}
+.arrowbox{grid-area:arrow;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;isolation:isolate;min-width:0}
+.arrowbox .top{align-self:stretch;display:flex;justify-content:space-between;gap:10px;font-size:26px;margin-bottom:auto}
+#target{color:var(--group);text-align:left}#mini{color:var(--time);white-space:nowrap}
+.compass{position:relative;display:grid;place-items:center;width:min(74vw,40dvh,340px);aspect-ratio:1}
+#arrow{width:82%;height:82%;fill:var(--go);transition:transform .2s linear}
+#dist{font-size:clamp(56px,19vw,112px);font-variant-numeric:tabular-nums}
+#hint{margin:10px 0 auto}
+#hint.stale{color:var(--warn)}
+#meet[data-mode=finding],#meet[data-mode=arrived]{grid-template:"arrow" 1fr "dock" auto/minmax(0,1fr)}
+#meet:not([data-mode=idle]) :is(.band,.time,.list,.qrpane){display:none}
+#meet:not([data-mode=idle]) .arrowbox{display:flex}
+#meet[data-mode=arrived] #dist{color:var(--go);margin-top:auto}
+#meet[data-mode=arrived] .compass{display:none}
 
-.lineup{list-style:none;margin:0;padding:0;border-top:2px solid var(--rule)}
-.lineup button{width:100%;border:0;border-bottom:2px solid var(--rule);border-radius:0;justify-content:space-between;gap:10px;padding:14px 18px;font-size:28px;line-height:1.02;text-align:left;color:var(--mute)}
-.lineup button[aria-pressed=true]{color:var(--paper);box-shadow:inset 6px 0 0 var(--ink)}
-.lineup span{font:500 14px system-ui,sans-serif;text-transform:none;color:var(--mute);white-space:nowrap}
+.dock{grid-area:dock;position:sticky;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#000 22%);align-self:end;z-index:1}
+.dock .primary{grid-column:1/-1}
+#beaconBtn{border-color:var(--you);color:var(--you)}
+#stop{display:none}
+#meet:not([data-mode=idle]) .dock{grid-template-columns:repeat(3,minmax(0,1fr))}
+#meet:not([data-mode=idle]) #stop{display:flex}
+#meet:not([data-mode=idle]) #go{display:none}
+#meet[data-mode=arrived] .dock{grid-template-columns:1fr 1fr}
+#meet[data-mode=arrived] #beaconBtn{grid-column:1/-1;order:-1;background:var(--you);color:#000;min-height:72px;font-size:28px}
+@property --p{syntax:"<percentage>";inherits:false;initial-value:0%}
+#sosOpen{--p:0%;border:3px solid transparent;color:var(--sos);background:linear-gradient(#000,#000) padding-box,conic-gradient(var(--sos) var(--p),#5a1c24 0) border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#sosOpen.holding{--p:100%;transition:--p 1.2s linear}
+.qrpane{grid-area:qr;display:none;text-align:center}
+.qr{background:#fff;border-radius:14px;padding:18px;margin:0 auto 12px;max-width:380px;color:#000}
+.qr svg{display:block;width:100%;height:auto}
 
-.swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.swatches button{padding:0;border:0;min-height:62px;color:#000;font-size:28px}
+.sheet{position:fixed;inset:0;z-index:5;background:#000;overflow-y:auto;display:none;animation:rise .2s ease-out}
+.sheet.open{display:block}
+.sheet>div{max-width:520px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(var(--g),env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(var(--g),env(safe-area-inset-left))}
+.sheethead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.sheethead h2{font-size:34px}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.swatches button{padding:0;border:0;color:#000;border-radius:999px}
 
-nav{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:2px solid var(--rule);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
-nav div{max-width:420px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1.6fr 1fr;gap:6px}
-nav button{border-color:transparent;color:var(--mute);padding:6px;min-height:52px}
-nav button[aria-current=page]{color:var(--paper);border-bottom-color:var(--ink)}
-nav #beaconBtn{background:var(--ink);color:#000}
-
-#qr{background:#fff;padding:22px;margin:8px 0 12px}
-#qr svg{display:block;width:100%;height:auto}
-.check{margin:0;padding-left:20px}
-.check li{padding:6px 0}
-
-.full{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px}
-#beacon{border:0;border-radius:0;width:100%;background:var(--ink);color:#000;animation:pulse 2s ease-in-out infinite}
+.full{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;overflow:auto}
+#beacon{border:0;border-radius:0;width:100%;background:var(--group);color:#000;animation:pulse 2s ease-in-out infinite}
 #beacon:active{transform:none}
-#beacon b{font-size:min(30vw,170px)}
-#beacon span{font-size:30px}
+#beacon b{font-size:min(30vw,40vh,220px)}
+#beacon span{font-size:34px}
 @keyframes pulse{50%{filter:brightness(.45)}}
-#sos{background:#000;color:#fff}
-#sos b{font-size:min(44vw,220px)}
-#sos strong{font-size:38px}
-#sos p{color:inherit;max-width:20em;font-size:17px;font-weight:600}
+#sos{background:#000;color:#fff;justify-content:safe center}
+#sos b{font-size:min(44vw,30vh,220px)}
+#sos strong{font-size:min(38px,9vw)}
+#sos p{color:inherit;max-width:20em;font-weight:600;margin:0}
 #sos .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:400px}
 #sos .actions>*{background:#c81e0e;border-color:#c81e0e;color:#fff;font-size:24px;min-height:64px}
-
-dialog{background:#000;color:var(--paper);border:2px solid var(--ink);border-radius:4px;max-width:min(360px,90vw);padding:20px}
+dialog{background:#000;color:var(--paper);border:2px solid var(--uv);border-radius:18px;width:min(380px,92vw);padding:20px}
 dialog::backdrop{background:#000d}
-dialog p{color:var(--paper);font-size:17px}
-dialog .row button{flex:1}
-@media (prefers-reduced-motion:reduce){#beacon{animation:none}#arrow{transition:none}}
+dialog p{color:var(--paper)}
+dialog .row>button{flex:1;min-height:56px}
+#toast{position:fixed;left:50%;bottom:calc(190px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;background:var(--paper);color:#000;border-radius:12px;padding:10px 16px;font-weight:600;font-size:15px;width:max-content;max-width:90vw}
+
+@media (orientation:landscape) and (max-height:540px){
+  body[data-screen=meet] main{max-width:900px}
+  header{min-height:52px}
+  #meet{grid-template:"band time" auto "list dock" 1fr/minmax(0,1fr) minmax(0,1fr);column-gap:24px}
+  #meet[data-mode=finding],#meet[data-mode=arrived]{grid-template:"arrow dock" 1fr/minmax(0,1fr) minmax(0,1fr);column-gap:24px}
+  .compass{width:min(34vw,36dvh)}
+  #dist{font-size:clamp(40px,13dvh,80px)}
+  .arrowbox .top{font-size:20px}
+  #hint{font-size:14px;margin-top:4px}
+}
+@media (min-width:820px) and (min-height:541px){
+  body[data-screen=meet] main{max-width:1080px}
+  #meet{grid-template:"band qr" auto "time qr" auto "list qr" auto "dock qr" 1fr/minmax(0,1.3fr) minmax(300px,1fr);column-gap:48px;align-content:start}
+  #meet[data-mode=idle] .qrpane{display:block}
+  #meet[data-mode=idle] .dock{position:static;align-self:start}
+  .compass{width:min(420px,46dvh)}
+}
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+@media (prefers-contrast:more){:root{--mute:#d6d3e4}*{}}
 [hidden]{display:none!important}
+
+/* poster finish */
+button,input,.btn,dialog,#ready,#warn,.qr,#toast{border-radius:4px}
+.small{border-color:var(--line)}
+.label{font:600 13px/1.3 system-ui,-apple-system,Roboto,sans-serif;letter-spacing:0;text-transform:none}
+#offline{font:500 13px system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--mute)}
+#offline.ok::before{background:#6dff9c}
+
+/* the printed bill: solid ink, halftone dots, stage light falling from above, torn ticket edge */
+.band{position:relative;isolation:isolate;margin:0 calc(-1 * var(--g)) 18px;padding:22px var(--g) 18px;color:#000;
+  background:
+    radial-gradient(#00000030 1px,transparent 1.5px) 0 0/6px 6px,
+    conic-gradient(from 150deg at 18% -12%,transparent,#ffffff52 14deg,transparent 30deg),
+    conic-gradient(from 178deg at 84% -12%,transparent,#ffffff40 12deg,transparent 26deg),
+    linear-gradient(#ffffff1f,#0000001f),
+    var(--group)}
+.band::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;
+  background:radial-gradient(circle at 9px 12px,#0000 8px,var(--group) 8.5px) 0 0/18px 12px repeat-x;transform:scaleY(-1)}
+.band>.label{display:block;background:none;color:#000;padding:0;margin:0 0 10px;font-weight:700;font-size:15px}
+.band h2,.band .hero{color:#000}
+#welcome .band{padding-top:34px;padding-bottom:26px}
+#welcome .band p{color:#000;font-weight:650;font-size:18px;margin:18px 0 0}
+#headline{margin-top:0}
+.title{border-bottom:4px solid var(--group);padding-bottom:10px}
+
+.time{border-bottom:2px solid var(--line);padding-bottom:12px}
+#later div{color:var(--paper);font-size:26px}
+#later div+div{color:var(--mute)}
+#rule{color:var(--mute);font-size:15px}
+.lineup{gap:0}
+.lineup button{border:0;border-bottom:2px solid var(--line);border-radius:0;padding:14px 0;font-size:28px;line-height:1.02}
+.lineup small{font:500 14px system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.lineup small.pinned{color:var(--group)}
+#beaconBtn{border-color:var(--line);color:var(--paper)}
+#sosOpen{border-radius:4px;background:linear-gradient(#000,#000) padding-box,conic-gradient(var(--sos) var(--p),#6a251d 0) border-box}
+.chips button[aria-pressed=true]{background:var(--group);border-color:var(--group)}
+
+/* one beam of light on the arrow */
+.arrowbox::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:conic-gradient(from 160deg at 50% -8%,transparent,color-mix(in srgb,var(--group) 22%,transparent) 20deg,transparent 40deg)}
+#meet[data-mode=arrived] #dist{color:var(--group)}
+#meet[data-mode=arrived] #beaconBtn{background:var(--group);border-color:var(--group);color:#000}
+@media (min-width:820px) and (min-height:541px){.band{margin:0 0 18px}}
+@media (orientation:landscape) and (max-height:540px){.band{margin:0 0 12px;padding:12px}}
+
+#offline.ok{color:var(--mute)}
+#offline.ok::before{background:#6dff9c}
+.band{margin-bottom:6px;padding-bottom:26px}
+.band::after{top:auto;bottom:-1px;height:9px;transform:none;background:radial-gradient(circle at 9px 9px,#000 8px,#0000 8.5px) 0 0/18px 9px repeat-x}
+.steps{list-style:none;margin:22px 0 0;padding:0;counter-reset:step}
+.steps li{counter-increment:step;display:flex;gap:14px;align-items:baseline;padding:11px 0;border-bottom:2px solid var(--line)}
+.steps li::before{content:counter(step);font:900 28px/1 var(--display);color:var(--group);min-width:16px}
+#welcome .band{padding-top:26px;padding-bottom:30px}
+@media (max-height:640px){.steps{margin-top:10px}.steps li{padding:6px 0;font-size:15px}#welcome .band p{display:none}}
+#sosOpen{white-space:nowrap;font-size:19px;padding:8px 4px}
+#welcome .end{position:sticky;bottom:0;margin-top:auto;padding-top:14px;gap:4px;background:linear-gradient(#0000,#000 14px)}
+#welcome .band{padding-top:18px;padding-bottom:24px}
+#welcome .band p{margin-top:12px}
+.steps{margin-top:8px}.steps li{padding:8px 0;font-size:16px}
 </style>
 </head>
 <body>
@@ -113,129 +222,107 @@ dialog .row button{flex:1}
   <header>
     <span class="poster brand">Regroup</span>
     <span id="offline" role="status">Saving</span>
-    <button id="sosOpen" aria-label="SOS. Press and hold if someone is hurt">SOS</button>
+    <button class="small meetonly" id="shareBtn">Add friends</button>
+    <button class="small meetonly" id="editBtn">Edit plan</button>
   </header>
   <div id="warn" role="alert" hidden></div>
 
-  <section id="welcome" class="flow" style="padding:0" hidden>
-    <div class="ink">
-      <h1 class="poster" id="headline"><span>Lose the</span> <span>signal.</span> <span>Not your</span> <span>people.</span></h1>
-      <p>Pick a meeting spot and times now. Find your way back with no internet.</p>
-    </div>
-    <div class="perf"></div>
-    <div class="bottom stack pad">
-      <button class="primary" data-go="you">Start a group</button>
-      <button data-go="join">Join my friends</button>
+  <section id="welcome">
+    <div class="band"><h1 class="poster" id="headline"><span>Lose the</span> <span>signal.</span> <span>Not your</span> <span>people.</span></h1>
+    <p>Find your friends at a show, even with no signal.</p></div>
+    <ol class="steps">
+      <li>Pick where your group will meet.</li>
+      <li>Friends scan your code to get the same plan.</li>
+      <li>Lost? Open this and follow it back.</li>
+    </ol>
+    <div class="end stack">
+      <button class="primary" id="start">Start a group</button>
+      <button class="quiet" id="haveLink">I have a friend's link</button>
     </div>
   </section>
 
-  <section id="join" class="flow" hidden>
-    <h2 class="poster">Join your friends</h2>
-    <p>Ask a friend to open Sync, then scan their code with your phone's camera.</p>
-    <h3>Or paste the link they sent</h3>
+  <section id="join">
+    <h2 class="poster title">Join your friends</h2>
+    <p>Fastest way: point your phone's camera at their code. Or paste the link they sent.</p>
     <div class="row"><input id="paste" aria-label="Friend's link" placeholder="Friend's link" autocomplete="off"><button id="load">Join</button></div>
-    <div class="bottom stack"><button data-go="welcome">Back</button></div>
+    <div class="end stack"><button class="quiet" data-back>Back</button></div>
   </section>
 
-  <section id="joined" class="flow" hidden>
-    <h2 class="poster">You're in</h2>
-    <p>You have your friends' spots and times. Add your name so they can pick you out.</p>
-    <h3>First name (stays on this phone)</h3>
-    <input class="name" aria-label="First name" maxlength="12" placeholder="First name" autocomplete="given-name">
-    <div class="bottom stack"><button class="primary" data-go="meet">Show me the plan</button></div>
+  <section id="setup">
+    <h2 class="poster title">Where do we meet?</h2>
+    <div class="field"><label class="label" for="s0">Main spot</label><input id="s0" maxlength="30"></div>
+    <div class="field"><label class="label" for="s1">Backup spot (optional)</label><input id="s1" maxlength="30"></div>
+    <div class="field" id="third" hidden><label class="label" for="s2">Third spot</label><input id="s2" maxlength="30"></div>
+    <button class="quiet small" id="addSpot">+ Add a third spot</button>
+    <div class="field"><span class="label">Meet every</span><div class="chips"></div></div>
+    <div class="end stack"><button class="primary" id="make">Make our code</button><button class="quiet" data-back>Back</button></div>
   </section>
 
-  <section id="you" class="flow" hidden>
-    <h2 class="poster">Who are you?</h2>
-    <p>Your name fills the screen when you hold up your phone.</p>
-    <h3>First name (stays on this phone)</h3>
-    <input class="name" aria-label="First name" maxlength="12" placeholder="First name" autocomplete="given-name">
-    <h3>Your group's colour</h3>
-    <div class="swatches"></div>
-    <div class="bottom stack"><button class="primary" data-go="spots">Next: meeting spots</button></div>
+  <section id="invite">
+    <h2 class="poster title">You're invited</h2>
+    <div class="band"><span class="label" id="invWho"></span><h3 class="poster hero" id="invSpot"></h3></div>
+    <p id="invMore" style="margin-top:16px"></p>
+    <span class="label" id="invCode"></span>
+    <p id="invReplace" style="color:var(--warn)">This replaces your current plan.</p>
+    <div class="end stack"><button class="primary" id="accept">Join</button><button class="quiet" id="decline">Not now</button></div>
   </section>
 
-  <section id="spots" class="flow" hidden>
-    <h2 class="poster">Where do you meet?</h2>
-    <p>Name up to three places. Standing at one? Tap Save here to switch on the arrow.</p>
-    <div class="spotList"></div>
-    <h3>How often</h3>
-    <select class="every" aria-label="How often to meet"></select>
-    <div class="bottom stack"><button class="primary" data-go="share">Make our code</button></div>
-  </section>
-
-  <section id="meet" hidden>
-    <div class="bill ink">
-      <p class="who" id="who"></p>
-      <h2 class="poster" id="spotName"></h2>
-    </div>
-    <div class="perf"></div>
-    <div class="times">
-      <div><small id="countLabel"></small><div class="poster" id="count"></div></div>
+  <section id="meet" data-mode="idle">
+    <div class="band"><span class="label" id="who"></span><h2 class="poster" id="spotName"></h2></div>
+    <div class="time">
+      <div><span class="label" id="countLabel"></span><div class="poster" id="count"></div></div>
       <div id="later"></div>
+      <p id="rule"></p>
     </div>
-    <div class="finder">
-      <svg id="arrow" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3 88 52H66v45H34V52H12Z"/></svg>
+    <div class="list">
+      <div id="ready" role="status" hidden></div>
+      <p id="idleHint"></p>
+      <ul class="lineup" id="lineup" aria-label="Other meeting spots"></ul>
+    </div>
+    <div class="arrowbox">
+      <div class="top poster"><span id="target"></span><span id="mini"></span></div>
+      <div class="compass"><svg id="arrow" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2 92 56H68v42H32V56H8Z"/></svg></div>
       <div class="poster" id="dist" aria-live="polite"></div>
       <p id="hint"></p>
-      <div id="finder-actions">
-        <button id="go" class="primary">Point me there</button>
-        <button id="stop">Stop finding</button>
-        <button id="saveSpot" data-go="plan">Add this spot's location</button>
-      </div>
     </div>
-    <ul class="lineup" id="lineup" aria-label="Meeting spots"></ul>
-  </section>
-
-  <section id="plan" class="flow" hidden>
-    <h2 class="poster">Your plan</h2>
-    <p>Changes stay on this phone until friends scan your code again.</p>
-    <h3>First name</h3>
-    <input class="name" aria-label="First name" maxlength="12" placeholder="First name">
-    <h3>Group colour</h3>
-    <div class="swatches"></div>
-    <h3>Meeting spots (the first is the main one)</h3>
-    <div class="spotList"></div>
-    <h3>How often</h3>
-    <select class="every" aria-label="How often to meet"></select>
-    <h3>Switch group</h3>
-    <div class="row"><input id="paste2" aria-label="Friend's link" placeholder="Paste a friend's link" autocomplete="off"><button id="load2">Join</button></div>
-  </section>
-
-  <section id="share" class="flow" hidden>
-    <h2 class="poster">Sync up</h2>
-    <p>Standing together? Your friend points their camera at this and gets your plan. No internet needed if they have opened Regroup before.</p>
-    <div id="qr" role="img" aria-label="QR code with your group's plan"></div>
-    <button id="send">Send or copy the link</button>
-    <h3>Before you leave home</h3>
-    <ol class="check">
-      <li>Wait for "Offline ready" at the top.</li>
-      <li>Turn on airplane mode, keep Location on, and reload this page.</li>
-      <li>Agree one rule: lost means go to the main spot at the next time.</li>
-    </ol>
-    <h3>If someone is hurt</h3>
-    <p>Press and hold SOS at the top. It flashes your screen, but it cannot call anyone, so send a person to security or the medics.</p>
-    <div class="stack"><button class="primary" data-go="meet">Done</button></div>
+    <aside class="qrpane"><span class="label">Scan to join</span><div class="qr" id="paneQr"></div><span class="label" data-code></span></aside>
+    <div class="dock">
+      <button class="primary" id="go"></button>
+      <button id="sosOpen" aria-label="SOS. Press and hold if someone is hurt">Hold for SOS</button>
+      <button id="beaconBtn">Show my name</button>
+      <button id="stop">Stop</button>
+    </div>
   </section>
 </main>
 
-<nav id="nav" hidden><div>
-  <button data-go="meet">Meet</button>
-  <button data-go="plan">Plan</button>
-  <button id="beaconBtn">Beacon</button>
-  <button data-go="share">Sync</button>
-</div></nav>
+<div class="sheet" id="share" role="dialog" aria-label="Invite friends"><div>
+  <div class="sheethead"><h2 class="poster">Add friends</h2><button class="small" data-back>Close</button></div>
+  <div class="qr" id="qr" role="img" aria-label="QR code with your group's plan"></div>
+  <span class="label" data-code></span>
+  <p>Ask each friend to point their phone camera at this code, then tap Join. Do this before the show, while they have internet.</p>
+  <button class="primary" id="send">Send link</button>
+  <p style="margin-top:20px">Test it once: turn on airplane mode, keep Location on, and reload. If it opens, you are set.</p>
+</div></div>
+
+<div class="sheet" id="edit" role="dialog" aria-label="Edit plan"><div>
+  <div class="sheethead"><h2 class="poster">Your plan</h2><button class="small" data-back>Done</button></div>
+  <p>Edits only reach friends who scan your code again.</p>
+  <div class="field"><span class="label">Spots (stand at one, then save its location)</span><div id="spotList"></div></div>
+  <div class="field"><span class="label">Meet every</span><div class="chips"></div></div>
+  <div class="field"><span class="label">Group colour</span><div class="swatches"></div></div>
+  <div class="field"><label class="label" for="me">Your first name (stays on this phone)</label><input id="me" maxlength="12"></div>
+  <div class="field"><span class="label">Join another group</span><div class="row"><input id="paste2" aria-label="Friend's link" placeholder="Paste their link"><button id="load2">Join</button></div></div>
+</div></div>
 
 <button id="beacon" class="full" hidden aria-label="Close beacon"><b class="poster" id="bName"></b><span class="poster">I'm here</span><small>Tap to close</small></button>
-
 <div id="sos" class="full" role="alertdialog" aria-label="SOS" hidden>
-  <b class="poster">SOS</b>
-  <strong class="poster">Someone is hurt</strong>
+  <b class="poster">SOS</b><strong class="poster">Someone is hurt</strong>
   <p>Hold this screen high. Shout for help and send one person to security or the medics now.</p>
   <div class="actions"><a class="btn" href="tel:112">Call 112</a><button id="sosStop">Stop</button></div>
 </div>
-
+<div id="toast" role="status" hidden></div>
 <dialog id="dlg"><p id="dlgText"></p><div class="row"><button id="dlgNo">Cancel</button><button id="dlgYes" class="primary">OK</button></div></dialog>
+<dialog id="nameBox"><form method="dialog"><label class="label" for="nameIn">Name to show on your beacon</label><div class="row"><input id="nameIn" maxlength="12" autocomplete="given-name"></div><button class="primary">Show it</button></form></dialog>
 
 <script src="qrcode.js"></script>
 <script>
@@ -243,6 +330,7 @@ const $ = id => document.getElementById(id);
 const all = q => [...document.querySelectorAll(q)];
 const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 const FILES = ['./', 'index.html', 'qrcode.js', 'manifest.json', 'icon.svg'];
+// Order is part of the link format: only the shades may change.
 const COLORS = [['Orange','#ff5b14'],['Lime','#c4ff1f'],['Pink','#ff3ea5'],['Blue','#2fd0ff'],['Yellow','#ffe500']];
 const blank = () => ({color: 0, every: 30, spots: [{n: 'Sound desk'}, {n: 'Main entrance'}, {n: ''}]});
 
@@ -265,12 +353,22 @@ const read = k => { try { return localStorage.getItem(k); } catch { return null;
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { warn("This browser won't save your plan. Leave private mode, or keep this tab open."); } };
 
 let plan; try { plan = clean(JSON.parse(read('plan'))); } catch { plan = blank(); }
-let screenName = '', sel = 0;
+let sel = 0, pending = null, offlineOk = false, saving = false, arrived = false;
 let watchId = null, here = null, heading = null, headingAt = 0, shownAngle = 0, geoError = '';
 
 const save = () => { write('plan', JSON.stringify(plan)); renderMeet(); };
-const spotLabel = i => plan.spots[i].n || 'Spot ' + (i + 1);
+const spotLabel = (i, p = plan) => p.spots[i].n || 'Spot ' + (i + 1);
+const used = s => s.n || s.a !== undefined;
 const myName = () => (read('me') || '').trim();
+const screenNow = () => document.body.dataset.screen;
+
+// Four characters friends can compare face to face. Locations are left out so pinning does not change it.
+function planCode(p) {
+  let h = 2166136261;
+  for (const c of JSON.stringify([p.spots.map(s => s.n), p.every, p.color])) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return [0, 5, 10, 15].map(shift => abc[(h >>> shift) & 31]).join('');
+}
 
 /* dialogs */
 function dialog(text, cancel) {
@@ -286,57 +384,64 @@ function dialog(text, cancel) {
 }
 const tell = text => dialog(text, false);
 const ask = text => dialog(text, true);
+let toastTimer;
+function toast(text) { $('toast').textContent = text; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 2600); }
 
-/* screens: each one is a history entry so the phone's back button works */
-function show(name, push = true) {
-  if (push && screenName && name !== screenName) history.pushState({s: name}, '');
-  else history.replaceState({s: name}, '');
-  screenName = name;
-  all('main section').forEach(s => s.hidden = s.id !== name);
-  const inApp = ['meet', 'plan', 'share'].includes(name);
-  $('nav').hidden = !inApp;
-  all('nav [data-go]').forEach(b => b.removeAttribute('aria-current'));
-  document.querySelector('nav [data-go="' + name + '"]')?.setAttribute('aria-current', 'page');
-  if (inApp) write('plan', JSON.stringify(plan));
-  if (name === 'share') drawQR();
-  buildForms(); renderMeet(); scrollTo(0, 0);
-  if (name === 'welcome') fit($('headline'), 128, 40);
+/* screens and sheets are history entries, so the phone's back button works */
+function render(screen, sheet) {
+  document.body.dataset.screen = screen;
+  all('.sheet').forEach(s => s.classList.toggle('open', s.id === sheet));
+  if (sheet === 'share') drawQR($('qr'));
+  if (sheet === 'edit') buildEdit();
+  if (screen === 'welcome') fit($('headline'), headlineMax(), 34);
+  if (screen === 'setup') buildSetup();
+  if (screen === 'invite' && pending) buildInvite();
+  renderMeet();
 }
-addEventListener('popstate', e => {
-  closeOverlays();
-  if (e.state?.s) show(e.state.s, false);
-});
+function show(screen, replace) {
+  history[replace ? 'replaceState' : 'pushState']({screen}, '');
+  render(screen); scrollTo(0, 0);
+}
+function openSheet(sheet) { history.pushState({screen: screenNow(), sheet}, ''); render(screenNow(), sheet); $(sheet).scrollTop = 0; }
+addEventListener('popstate', e => { closeOverlays(); if (e.state) render(e.state.screen, e.state.sheet); });
+all('[data-back]').forEach(b => b.onclick = () => history.back());
 
 /* big type measures itself: every phone ships a slightly different condensed font */
 function fit(node, max, min, tall = Infinity) {
   if (!node.clientWidth) return;
-  const room = node.clientWidth - parseFloat(getComputedStyle(node).paddingLeft) * 2;
-  const widest = () => Math.max(...[...node.children].map(c => c.scrollWidth));
+  const room = node.clientWidth;
+  const kids = [...node.children];
+  const widest = () => Math.max(...kids.map(c => c.scrollWidth));
+  const height = () => kids.reduce((sum, c) => sum + c.offsetHeight, 0);
   node.style.overflowWrap = 'normal';
   let size = max;
   node.style.fontSize = size + 'px';
-  const height = () => [...node.children].reduce((sum, c) => sum + c.offsetHeight, 0);
   while (size > min && (widest() > room || height() > tall)) node.style.fontSize = (size -= 2) + 'px';
   if (widest() > room) node.style.overflowWrap = 'anywhere'; // one enormous word
 }
-addEventListener('resize', () => { fit($('headline'), 128, 40); renderMeet(); });
+const headlineMax = () => Math.max(36, Math.min(104, innerHeight * .088));
+function hero(node, text) {
+  node.replaceChildren(el('span', {textContent: text, style: 'display:block'}));
+  fit(node, Math.min(128, Math.max(60, innerWidth * .27)), 30, Math.max(64, Math.min(210, innerHeight * .22)));
+}
 
 /* meet-up times */
-function meetTimes(now = Date.now()) {
+function meetTimes(every = plan.every, now = Date.now()) {
   const t = new Date(now); t.setSeconds(0, 0);
-  t.setMinutes(Math.floor(t.getMinutes() / plan.every) * plan.every);
-  return {last: t.getTime(), next: t.getTime() + plan.every * 60000};
+  t.setMinutes(Math.floor(t.getMinutes() / every) * every);
+  return {last: t.getTime(), next: t.getTime() + every * 60000};
 }
 const clock = ms => new Date(ms).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
-
 function renderCount() {
-  const now = Date.now(), {last, next} = meetTimes(now);
+  const now = Date.now(), {last, next} = meetTimes();
   const waiting = now - last < 180000; // friends are still arriving for three minutes
   const left = Math.ceil((next - now) / 1000);
-  $('countLabel').textContent = waiting ? 'Meet-up of ' + clock(last) : 'Next meet-up at ' + clock(next);
-  $('count').textContent = waiting ? 'Go now' : Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
-  const then = waiting ? [next, next + plan.every * 60000] : [next + plan.every * 60000, next + plan.every * 120000];
-  $('later').replaceChildren(el('small', {textContent: 'Then'}), ...then.map(t => el('div', {className: 'poster', textContent: clock(t)})));
+  const text = waiting ? 'Go now' : Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+  $('countLabel').textContent = waiting ? 'Meet-up of ' + clock(last) : 'Next meet-up in';
+  $('count').textContent = $('mini').textContent = text;
+  const times = [next, next + plan.every * 60000];
+  $('later').replaceChildren(el('span', {className: 'label', textContent: waiting ? 'Then' : 'At'}), ...times.map(t => el('div', {className: 'poster', textContent: clock(t)})));
+  $('rule').textContent = 'Lost? Be at ' + spotLabel(0) + ' at ' + clock(waiting ? last : next) + '.';
 }
 
 /* geometry */
@@ -354,50 +459,65 @@ const turnBetween = (from, to) => ((to - from) % 360 + 540) % 360 - 180; // shor
 const compass = b => ['north','north-east','east','south-east','south','south-west','west','north-west'][Math.round(b / 45) % 8];
 
 function renderNav() {
-  const s = plan.spots[sel], saved = s.a !== undefined, finding = watchId !== null;
-  let dist = '', hint = '', angle = null;
-  if (geoError) hint = geoError;
-  else if (!saved) hint = 'No location for this spot yet. Meet there by name.';
-  else if (!finding) hint = 'The arrow uses GPS, so it works without signal.';
-  else if (!here) hint = 'Finding you. Without internet this can take a minute. Step into the open.';
-  else {
+  const s = plan.spots[sel], pinned = s.a !== undefined, finding = watchId !== null;
+  let dist = '', hint = '', angle = null, mode = finding ? 'finding' : 'idle', stale = false;
+  if (finding && !here) { dist = '...'; hint = 'Finding you. Without internet this can take a minute. Step into the open.'; }
+  else if (finding && pinned) {
     const d = metres(here, s), age = Math.round((Date.now() - here.at) / 1000);
-    const note = age > 15 ? 'Last GPS fix ' + age + ' s ago.' : 'GPS ±' + Math.round(here.acc) + ' m.';
-    if (d <= Math.max(8, here.acc)) { dist = 'Look around'; hint = "You're about there. " + note; }
+    stale = age > 15;
+    const note = stale ? 'Last GPS fix ' + age + ' s ago.' : 'GPS ±' + Math.round(here.acc) + ' m.';
+    if (d <= Math.max(8, here.acc)) { mode = 'arrived'; dist = "You're here"; hint = 'Look for ' + COLORS[plan.color][0].toLowerCase() + ' screens. ' + note; }
     else {
       const b = bearing(here, s);
       dist = d < 1000 ? Math.round(d) + ' m' : (d / 1000).toFixed(1) + ' km';
       if (heading === null || Date.now() - headingAt > 4000) hint = 'Head ' + compass(b) + '. No compass reading. ' + note;
       else { angle = b - heading; hint = 'Hold your phone flat. ' + note; }
-      if (d > 2000) hint = 'That is far away. Check you saved this spot at the venue.';
+      if (d > 2000) hint = 'That is far away. Check this spot was saved at the venue.';
     }
   }
+  $('meet').dataset.mode = mode;
+  if (mode === 'arrived' && !arrived) navigator.vibrate?.([120, 80, 120]);
+  arrived = mode === 'arrived';
+  $('target').textContent = spotLabel(sel);
   $('dist').textContent = dist;
   $('hint').textContent = hint;
+  $('hint').className = stale ? 'stale' : '';
   $('arrow').toggleAttribute('hidden', angle === null);
   if (angle !== null) { shownAngle += turnBetween(shownAngle, angle); $('arrow').style.transform = 'rotate(' + shownAngle + 'deg)'; }
-  $('go').hidden = finding || !saved;
-  $('stop').hidden = !finding;
-  $('saveSpot').hidden = saved;
+  if (!saving) $('go').textContent = pinned ? 'Take me there' : "I'm at this spot now";
+  $('idleHint').textContent = geoError;
+}
+
+function renderReady() {
+  const spots = plan.spots.filter(used), pins = spots.filter(s => s.a !== undefined).length;
+  // One instruction at a time, the most urgent first.
+  const here_ = plan.spots[sel].a !== undefined;
+  $('ready').hidden = offlineOk && here_;
+  $('ready').replaceChildren(
+    el('b', {textContent: offlineOk ? 'Arrow not set up yet' : 'Not saved to this phone yet'}),
+    offlineOk ? 'At the venue, stand at ' + spotLabel(sel) + ' and tap the button below.' : 'Keep your internet on until the top says Offline ready.');
 }
 
 function renderMeet() {
-  document.documentElement.style.setProperty('--ink', COLORS[plan.color][1]);
-  $('who').textContent = (myName() ? myName() + ', your ' : 'Your ') + COLORS[plan.color][0].toLowerCase() + ' group meets at';
-  const name = spotLabel(sel), h = $('spotName');
-  h.replaceChildren(el('span', {textContent: name}));
-  fit(h, 84, 38, 150);
+  const color = (screenNow() === 'invite' && pending ? pending : plan).color;
+  document.documentElement.style.setProperty('--group', COLORS[color][1]);
+  all('[data-code]').forEach(n => n.textContent = 'Plan ' + planCode(plan));
+  if (screenNow() !== 'meet') return;
+  $('who').textContent = COLORS[plan.color][0] + ' group meets at';
+  hero($('spotName'), spotLabel(sel));
   $('lineup').replaceChildren(...plan.spots.flatMap((s, i) => {
-    if (!s.n && s.a === undefined) return [];
-    const b = el('button', {className: 'poster', onclick: () => { sel = i; geoError = ''; renderMeet(); scrollTo(0, 0); }});
-    const away = s.a !== undefined && here ? Math.round(metres(here, s)) + ' m away' : s.a !== undefined ? 'Location saved' : 'Name only';
-    b.append(spotLabel(i), el('span', {textContent: away}));
-    b.setAttribute('aria-pressed', i === sel);
+    if (!used(s) || i === sel) return [];
+    const pinned = s.a !== undefined;
+    const b = el('button', {onclick: () => { sel = i; geoError = ''; renderMeet(); scrollTo(0, 0); }});
+    const note = pinned && here ? Math.round(metres(here, s)) + ' m' : pinned ? 'arrow ready' : 'tap to choose';
+    b.append(el('span', {textContent: spotLabel(i)}), el('small', {textContent: note, className: pinned ? 'pinned' : ''}));
     const li = el('li'); li.append(b);
     return [li];
   }));
-  renderCount(); renderNav();
+  renderCount(); renderNav(); renderReady();
+  if (matchMedia('(min-width:820px) and (min-height:541px)').matches) drawQR($('paneQr'));
 }
+addEventListener('resize', () => { if (screenNow() === 'welcome') fit($('headline'), headlineMax(), 34); renderMeet(); });
 
 /* saving a spot: listen for a few seconds and keep the sharpest fix */
 function bestFix(onProgress) {
@@ -420,32 +540,36 @@ function bestFix(onProgress) {
     if (settled && id !== null) navigator.geolocation.clearWatch(id);
   });
 }
-let saving = false;
-async function saveHere(i, btn) {
+async function saveHere(i, btn, confirmFirst) {
   const s = plan.spots[i];
   if (saving) return;
   if (s.a !== undefined && !await ask('Replace the saved location with where you are standing now?')) return;
+  if (s.a === undefined && confirmFirst && !await ask('Are you standing at ' + spotLabel(i) + ' right now?')) return;
   saving = true; btn.textContent = 'Locating';
   try {
     const c = await bestFix(acc => btn.textContent = '±' + Math.round(acc) + ' m');
     s.a = +c.latitude.toFixed(6); s.o = +c.longitude.toFixed(6);
-    sel = i; save();
+    sel = i; write('plan', JSON.stringify(plan));
     if (c.accuracy > 30) await tell('Saved, but GPS is rough here (±' + Math.round(c.accuracy) + ' m). Try again in the open if you can.');
+    else toast('Saved. Friends need to scan your code again.');
   } catch (e) { await tell(e.message); }
-  saving = false; buildForms();
+  saving = false; buildEdit(); renderMeet();
 }
 
-// Setup and Plan share these fields; only the visible screen is rebuilt.
-function buildForms() {
-  const root = $(screenName);
-  if (!root) return;
-  root.querySelectorAll('.name').forEach(i => { i.value = read('me') || ''; i.oninput = () => { write('me', i.value); renderMeet(); }; });
-  root.querySelectorAll('.swatches').forEach(box => box.replaceChildren(...COLORS.map(([name, hex], i) => {
-    const b = el('button', {type: 'button', textContent: i === plan.color ? '✓' : '', onclick: () => { plan.color = i; save(); buildForms(); }});
-    b.style.background = hex; b.setAttribute('aria-label', name); b.setAttribute('aria-pressed', i === plan.color);
+/* forms */
+function buildChips(root, after) {
+  root.querySelector('.chips').replaceChildren(...[15, 30, 60].map(n => {
+    const b = el('button', {type: 'button', textContent: n + ' min', onclick: () => { plan.every = n; after(); buildChips(root, after); }});
+    b.setAttribute('aria-pressed', plan.every === n);
     return b;
-  })));
-  root.querySelectorAll('.spotList').forEach(box => box.replaceChildren(...plan.spots.map((s, i) => {
+  }));
+}
+function buildSetup() {
+  [0, 1, 2].forEach(i => { $('s' + i).value = plan.spots[i].n; $('s' + i).oninput = () => plan.spots[i].n = $('s' + i).value; });
+  buildChips($('setup'), () => {});
+}
+function buildEdit() {
+  $('spotList').replaceChildren(...plan.spots.map((s, i) => {
     const row = el('div', {className: 'row'});
     const input = el('input', {value: s.n, maxLength: 30, placeholder: 'Spot ' + (i + 1) + ' (optional)'});
     input.setAttribute('aria-label', 'Spot ' + (i + 1) + ' name');
@@ -454,13 +578,16 @@ function buildForms() {
     btn.onclick = () => saveHere(i, btn);
     row.append(input, btn);
     return row;
-  })));
-  root.querySelectorAll('.every').forEach(sl => {
-    sl.replaceChildren(new Option('Every 15 minutes', 15), new Option('Every half hour', 30), new Option('Every hour, on the hour', 60));
-    sl.value = plan.every;
-    sl.onchange = () => { plan.every = Number(sl.value); save(); };
-  });
+  }));
+  buildChips($('edit'), save);
+  $('edit').querySelector('.swatches').replaceChildren(...COLORS.map(([name, hex], i) => {
+    const b = el('button', {type: 'button', textContent: i === plan.color ? '✓' : '', onclick: () => { plan.color = i; save(); buildEdit(); }});
+    b.style.background = hex; b.setAttribute('aria-label', name); b.setAttribute('aria-pressed', i === plan.color);
+    return b;
+  }));
+  $('me').value = read('me') || '';
 }
+$('me').oninput = () => write('me', $('me').value);
 
 /* keep the screen on while finding, beaconing or flashing */
 let lock = null, locking = false;
@@ -494,16 +621,17 @@ function startWatch() {
 }
 function stopFinding() {
   if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-  watchId = null; awake(); renderNav();
+  watchId = null; awake(); renderMeet();
 }
 $('go').onclick = async () => {
+  if (plan.spots[sel].a === undefined) return saveHere(sel, $('go'), true);
   if (!navigator.geolocation) return tell('This phone has no location support.');
   geoError = '';
   // iPhone only allows the compass request straight from a tap.
   try { if (window.DeviceOrientationEvent?.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch {}
   addEventListener('deviceorientationabsolute', onTurn);
   addEventListener('deviceorientation', onTurn);
-  startWatch(); awake(); renderNav();
+  startWatch(); awake(); renderNav(); scrollTo(0, 0);
 };
 $('stop').onclick = stopFinding;
 
@@ -547,10 +675,17 @@ $('sosOpen').addEventListener('contextmenu', e => e.preventDefault());
 // Keyboard and screen readers cannot press and hold, so they get a confirm step.
 $('sosOpen').addEventListener('click', async e => {
   if (e.detail === 0) { if (await ask('Start the SOS flash?')) startSOS(); }
-  else if ($('sos').hidden) $('hint').textContent = 'Press and hold SOS for one second to start it.';
+  else if ($('sos').hidden) toast('Press and hold SOS for one second.');
 });
 $('sosStop').onclick = closeOverlays;
-$('beaconBtn').onclick = () => { $('bName').textContent = myName() || COLORS[plan.color][0]; $('beacon').hidden = false; awake(); };
+
+function beaconOn() { $('bName').textContent = myName() || COLORS[plan.color][0]; $('beacon').hidden = false; awake(); }
+let askedName = false;
+$('beaconBtn').onclick = () => {
+  if (myName() || askedName) return beaconOn();
+  askedName = true; $('nameIn').value = ''; $('nameBox').showModal();
+};
+$('nameBox').querySelector('form').onsubmit = () => { write('me', $('nameIn').value); beaconOn(); };
 $('beacon').onclick = closeOverlays;
 
 document.addEventListener('visibilitychange', () => {
@@ -560,54 +695,74 @@ document.addEventListener('visibilitychange', () => {
   awake(); renderMeet();
 });
 
-/* sharing */
+/* sharing and joining */
 const encode = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const decode = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
 const link = () => location.origin + location.pathname + '#p=' + encode(plan);
-function drawQR() {
+function drawQR(box) {
+  const url = link();
+  if (box.dataset.url === url) return;
   try {
-    const q = qrcode(0, 'M'); q.addData(link()); q.make();
-    $('qr').innerHTML = q.createSvgTag({cellSize: 4, margin: 0, scalable: true});
-  } catch { $('qr').textContent = 'Could not draw the code. Use Send or copy the link.'; }
+    const q = qrcode(0, 'M'); q.addData(url); q.make();
+    box.innerHTML = q.createSvgTag({cellSize: 4, margin: 0, scalable: true});
+    box.dataset.url = url;
+  } catch { box.textContent = 'Could not draw the code. Use Send link.'; }
 }
-async function importFrom(text) {
+function buildInvite() {
+  const p = pending;
+  $('invWho').textContent = COLORS[p.color][0] + ' group meets at';
+  hero($('invSpot'), spotLabel(0, p));
+  const others = p.spots.slice(1).filter(used).map(s => s.n || 'a saved spot');
+  $('invMore').textContent = 'Every ' + p.every + ' minutes, next at ' + clock(meetTimes(p.every).next) + '.' + (others.length ? ' Backup: ' + others.join(', ') + '.' : '');
+  $('invCode').textContent = 'Plan ' + planCode(p);
+  $('invReplace').hidden = !read('plan');
+}
+function importFrom(text) {
   const m = /#p=([\w-]+)/.exec(text);
   if (!m) return tell('That is not a Regroup link.');
-  let incoming;
-  try { incoming = clean(decode(m[1])); } catch { return tell('That link is broken. Ask your friend to send it again.'); }
-  if (read('plan') && !await ask("Sync to your friend's plan?")) return;
-  // Keep a location you saved if their copy of that spot has none.
-  for (const spot of incoming.spots) {
-    const mine = plan.spots.find(m => m.n && m.n === spot.n && m.a !== undefined);
+  try { pending = clean(decode(m[1])); } catch { return tell('That link is broken. Ask your friend to send it again.'); }
+  show('invite');
+}
+$('accept').onclick = () => {
+  // Keep a location you pinned if their copy of that spot has none.
+  for (const spot of pending.spots) {
+    const mine = plan.spots.find(s => s.n && s.n === spot.n && s.a !== undefined);
     if (mine && spot.a === undefined) { spot.a = mine.a; spot.o = mine.o; }
   }
-  plan = incoming; sel = 0; stopFinding(); save();
-  show(myName() ? 'meet' : 'joined');
-}
+  plan = pending; pending = null; sel = 0; stopFinding(); write('plan', JSON.stringify(plan));
+  show('meet', true); toast("You're in.");
+};
+$('decline').onclick = () => { pending = null; show(read('plan') ? 'meet' : 'welcome', true); };
 $('load').onclick = () => importFrom($('paste').value);
 $('load2').onclick = () => importFrom($('paste2').value);
 $('send').onclick = async () => {
   try {
     if (navigator.share) await navigator.share({title: 'Our meeting plan', url: link()});
-    else { await navigator.clipboard.writeText(link()); $('send').textContent = 'Link copied ✓'; }
+    else { await navigator.clipboard.writeText(link()); toast('Link copied'); }
   } catch (e) { if (e.name !== 'AbortError') tell('Copy this link: ' + link()); }
 };
-all('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+
+$('start').onclick = () => { plan = blank(); show('setup'); };
+$('haveLink').onclick = () => show('join');
+$('addSpot').onclick = () => { $('third').hidden = false; $('addSpot').hidden = true; $('s2').focus(); };
+$('make').onclick = () => { sel = 0; write('plan', JSON.stringify(plan)); show('meet', true); openSheet('share'); };
+$('shareBtn').onclick = () => openSheet('share');
+$('editBtn').onclick = () => openSheet('edit');
 
 function fromAddress() {
   if (!location.hash.startsWith('#p=')) return;
   const hash = location.hash;
-  history.replaceState({s: screenName}, '', location.pathname);
+  history.replaceState({screen: screenNow()}, '', location.pathname);
   importFrom(hash);
 }
 addEventListener('hashchange', fromAddress);
 
-show(read('plan') ? 'meet' : 'welcome', false);
+show(read('plan') ? 'meet' : 'welcome', true);
 fromAddress();
-setInterval(() => { if (screenName === 'meet') { renderCount(); if (watchId !== null) renderNav(); } }, 1000);
+setInterval(() => { if (screenNow() === 'meet') { renderCount(); if (watchId !== null) renderNav(); } }, 1000);
 
 /* offline: only claim ready once every file is really in the cache */
-function status(text, cls) { $('offline').textContent = text; $('offline').className = cls; }
+function status(text, cls) { $('offline').textContent = text; $('offline').className = cls; offlineOk = cls === 'ok'; renderMeet(); }
 async function checkOffline() {
   try {
     const hits = await Promise.all(FILES.map(f => caches.match(new URL(f, location.href))));

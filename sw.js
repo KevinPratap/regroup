@@ -1,4 +1,4 @@
-const CACHE = 'regroup-v9';
+const CACHE = 'regroup-v15';
 const FILES = ['./', 'index.html', 'qrcode.js', 'manifest.json', 'icon.svg'];
 // cache: 'reload' skips the browser's HTTP cache, so an update never saves stale files.
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE)
